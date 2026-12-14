@@ -7,6 +7,8 @@ import { DateAxis } from "./DateAxis";
 import { PriceAxis } from "./PriceAxis";
 import { myDateTimeFormat as fullDateTimeFormat } from "../util/datetimeformats";
 
+type DateRange = "1Y" | "1M" | "1W" | "Future"
+
 type DataEntries = {
   date: Date;
   price: number;
@@ -88,7 +90,14 @@ export const InteractiveChart = ({ dataEntries }: { dataEntries: DataEntriesApi}
 
   let hoursInFuture = currTime ? 2 + Math.floor((data[data.length-1].date.getTime() - currTime.getTime())/1000/60/60) : 24
 
-  const [numHoursShown, setNumHoursShown] = useState(hoursInFuture)
+  const [dateRange, setDateRange] = useState<DateRange>("Future")
+
+  const numHoursShown = {
+    "1Y": 24*30*12,
+    "1M": 24*30,
+    "1W": 24*7,
+    "Future": hoursInFuture,
+  }[dateRange]
 
   const shownData = useMemo(() => {
     if (data.length === 0) return []
@@ -295,27 +304,23 @@ export const InteractiveChart = ({ dataEntries }: { dataEntries: DataEntriesApi}
         ></div>
         <DateRangeRadioButton
           name={"1Y"}
-          value={24*30*12}
-          numHoursShown={numHoursShown}
-          setNumHoursShown={setNumHoursShown}
+          dateRange={dateRange}
+          setDateRange={setDateRange}
         />
         <DateRangeRadioButton
           name={"1M"}
-          value={24*30}
-          numHoursShown={numHoursShown}
-          setNumHoursShown={setNumHoursShown}
+          dateRange={dateRange}
+          setDateRange={setDateRange}
         />
         <DateRangeRadioButton
           name={"1W"}
-          value={24*7}
-          numHoursShown={numHoursShown}
-          setNumHoursShown={setNumHoursShown}
+          dateRange={dateRange}
+          setDateRange={setDateRange}
         />
         <DateRangeRadioButton
           name={"Future"}
-          value={hoursInFuture}
-          numHoursShown={numHoursShown}
-          setNumHoursShown={setNumHoursShown}
+          dateRange={dateRange}
+          setDateRange={setDateRange}
         />
       </div>
       <div
@@ -485,8 +490,8 @@ function Header({data, highlightTime, currTime}: {data: { date: Date; price: num
   </div>;
 }
 
-function DateRangeRadioButton({name, value, numHoursShown, setNumHoursShown}: {name: string, value: number, numHoursShown: number, setNumHoursShown: Dispatch<SetStateAction<number>>}) {
-  const isActive = numHoursShown == value
+function DateRangeRadioButton({name, dateRange, setDateRange}: {name: DateRange, dateRange: DateRange, setDateRange: Dispatch<SetStateAction<DateRange>>}) {
+  const isActive = dateRange == name
   return <button
       tabIndex={0}
       style={{
@@ -503,7 +508,7 @@ function DateRangeRadioButton({name, value, numHoursShown, setNumHoursShown}: {n
           ? "var(--c-yellow-mid)"
           : "var(--c-yellow-dark)"
       }}
-      onClick={e => setNumHoursShown(value)}
+      onClick={e => setDateRange(name)}
     >
       <p
         style={{
