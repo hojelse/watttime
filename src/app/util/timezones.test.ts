@@ -1,6 +1,7 @@
 /// <reference types="vitest/globals" />
 
 import { hourInTimeZone, parseTimeInTimeZone, parseUtcTime, utcOffsetMinutes } from "./timezones";
+import { utcOffsetFormat } from "./datetimeformats";
 
 describe("utcOffsetMinutes", () => {
   it("should follow daylight saving time", () => {
@@ -12,6 +13,15 @@ describe("utcOffsetMinutes", () => {
     expect(utcOffsetMinutes(new Date("2026-12-14T12:00:00Z"), "UTC")).toBe(0);
     expect(utcOffsetMinutes(new Date("2026-12-14T12:00:00Z"), "America/New_York")).toBe(-300);
     expect(utcOffsetMinutes(new Date("2026-12-14T12:00:00Z"), "Asia/Kolkata")).toBe(330);
+  });
+});
+
+describe("utcOffsetFormat", () => {
+  it("should format offsets", () => {
+    expect(utcOffsetFormat(0)).toBe("UTC");
+    expect(utcOffsetFormat(60)).toBe("UTC+1");
+    expect(utcOffsetFormat(-300)).toBe("UTC-5");
+    expect(utcOffsetFormat(330)).toBe("UTC+5:30");
   });
 });
 
