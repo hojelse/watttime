@@ -1,3 +1,5 @@
+import { parseUtcTime } from "../util/timezones";
+
 export async function getMarketPrices() {
   const hourCount = 24 * 30 * 12
 
@@ -16,7 +18,7 @@ export async function getMarketPrices() {
       const orePrKwt = spotPriceEur * mwtToKwt * eurToDkk * dkkToOre
 
       return {
-        date: new Date(TimeUTC),
+        date: parseUtcTime(TimeUTC),
         orePrKwt: orePrKwt,
       }
     }
