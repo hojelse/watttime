@@ -1,6 +1,7 @@
 import { getMarketPrices } from "./get_market_prices";
-import { getNetTarifs } from "./get_net_tarifs";
+import { getNetTarifs, tarifTimeZone } from "./get_net_tarifs";
 import { getElectricityTax } from "./get_electricity_tax";
+import { hourInTimeZone } from "../util/timezones";
 
 export async function getData() {
   const marketPrices = await getMarketPrices()
@@ -11,7 +12,7 @@ export async function getData() {
     for (let i = 0; i < tarifs.length; i++) {
       const tarif = tarifs[i];
       if (tarif.from <= date && date <= tarif.to) {
-        const hourIndex = date.getUTCHours()
+        const hourIndex = hourInTimeZone(date, tarifTimeZone)
         return tarif.hours[hourIndex]
       }
     }

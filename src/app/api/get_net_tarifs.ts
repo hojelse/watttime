@@ -1,3 +1,8 @@
+import { parseTimeInTimeZone } from "../util/timezones"
+
+// Validity periods and hourly prices are in Danish local time
+export const tarifTimeZone = "Europe/Copenhagen"
+
 export async function getNetTarifs() {
   const tarifRes = await fetch(
       `https://api.energidataservice.dk/dataset/DatahubPricelist?offset=0&filter=%7B%22ChargeOwner%22:%22Radius%20Elnet%20A/S%22,%22ChargeTypeCode%22:%22DT_C_01%22%7D&sort=ValidFrom%20DESC&timezone=dk`,
@@ -6,8 +11,8 @@ export async function getNetTarifs() {
   const tarifData = await tarifRes.json() as NetTarifType
 
   const tarifs = tarifData.records.map((rec) => {
-    const from = new Date(rec.ValidFrom)
-    const to = new Date(rec.ValidTo)
+    const from = parseTimeInTimeZone(rec.ValidFrom, tarifTimeZone)
+    const to = parseTimeInTimeZone(rec.ValidTo, tarifTimeZone)
 
     let hours: number[] = [
       rec["Price1"],
