@@ -1,5 +1,19 @@
+import { utcOffsetMinutes } from "./timezones";
+
 export function myDateTimeFormat(date: Date) {
   return `${dayOfTheMonthFormat(date)} ${monthFormat(date)} ${hourFormat(date)}:${minuteFormat(date)}`
+}
+
+export function timeZoneFormat(date: Date) {
+  return utcOffsetFormat(utcOffsetMinutes(date));
+}
+
+export function utcOffsetFormat(offsetMinutes: number) {
+  if (offsetMinutes === 0) return "UTC";
+  const sign = offsetMinutes < 0 ? "-" : "+";
+  const hours = Math.floor(Math.abs(offsetMinutes) / 60);
+  const minutes = Math.abs(offsetMinutes) % 60;
+  return `UTC${sign}${hours}${minutes === 0 ? "" : `:${String(minutes).padStart(2, '0')}`}`;
 }
 
 export function minuteFormat(date: Date) {

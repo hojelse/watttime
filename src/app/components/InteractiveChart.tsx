@@ -5,7 +5,7 @@ import * as d3 from "d3";
 import { Dispatch, SetStateAction, useEffect, useMemo, useRef, useState } from "react";
 import { DateAxis } from "./DateAxis";
 import { PriceAxis } from "./PriceAxis";
-import { myDateTimeFormat as fullDateTimeFormat } from "../util/datetimeformats";
+import { myDateTimeFormat as fullDateTimeFormat, timeZoneFormat } from "../util/datetimeformats";
 
 type DataEntries = {
   date: Date;
@@ -436,6 +436,31 @@ export const InteractiveChart = ({ dataEntries }: { dataEntries: DataEntriesApi}
   )
 }
 
+// Shows the timezone on hover for mouse, and toggles it on tap for touch and keyboard
+function DateTime({date}: {date: Date}) {
+  const [showTimeZone, setShowTimeZone] = useState(false)
+  return <button
+    style={{
+      background: "none",
+      border: "none",
+      padding: "0",
+      cursor: "pointer",
+      font: "inherit",
+      color: "var(--color-text)",
+    }}
+    aria-expanded={showTimeZone}
+    onPointerEnter={e => { if (e.pointerType === "mouse") setShowTimeZone(true) }}
+    onPointerLeave={e => { if (e.pointerType === "mouse") setShowTimeZone(false) }}
+    onPointerUp={e => { if (e.pointerType !== "mouse") setShowTimeZone(show => !show) }}
+    onClick={e => { if (e.detail === 0) setShowTimeZone(show => !show) }}
+  >
+    <p style={{ margin: "0" }}>
+      {fullDateTimeFormat(date)}
+      {showTimeZone && ` ${timeZoneFormat(date)}`}
+    </p>
+  </button>
+}
+
 function Header({data, highlightTime, currTime}: {data: { date: Date; price: number; }[], highlightTime: Date | undefined, currTime: Date}) {
   const price = findPrice(data, highlightTime ?? currTime)
   return <div
@@ -474,14 +499,7 @@ function Header({data, highlightTime, currTime}: {data: { date: Date; price: num
         øre kWh
       </p>
     </div>
-    <p
-      style={{
-        color: "var(--color-text)",
-        margin: "0",
-      }}
-    >
-      {fullDateTimeFormat(highlightTime ?? currTime)}
-    </p>
+    <DateTime date={highlightTime ?? currTime} />
   </div>;
 }
 
